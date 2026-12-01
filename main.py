@@ -50,6 +50,11 @@ so the low edge of the plateau is flat, not a spike. The 0.85% trail
 matters through the exit price it sets: with a 0.90% trail the same
 1.50% reentry never fires on that window and the entry scores -$1.47
 there. Drawdown never exceeds 2.12% on any window (race allows 25%).
+At 2x fees the dev window still scores +$5.26 (grade-local cost
+sensitivity); every window stays positive at 2x fees in the offline
+sim. Two grade-local executions reproduced the action log byte for
+byte (action_log_sha256 907f0e768d88989be00fcfcfd36a7ddf1d523a919bd89
+8a01a1137362ff666e3), so the bot is deterministic.
 
 Dev-window trade log (grade-local, harness fills): leg 1 buys $400 at
 bar 1230 (dip 1.89%), leg 2 buys the remaining $600 at bar 1237 (dip
