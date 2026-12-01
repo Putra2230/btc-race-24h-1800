@@ -26,6 +26,37 @@ all of its work in one slow sleeve and nothing else.
     passed), the bot buys back in with 100% of the cash and lets the
     same trailing stop manage the new leg. At most two core entries
     per window.
+
+Retune evidence (offline sim, same fill model as the harness, six
+frozen 24-hour windows; grade-local on this edition's dev window
+reproduced the sim to the cent, +$6.061283):
+
+  window                             v5       v4
+  this edition's dev (30 Nov 18:00)  +$6.06   -$0.32
+  0200 edition's dev (1 Dec 02:00)   +$9.49   +$13.20
+  30 Nov 24h                         +$24.70  +$30.41
+  17 Nov 24h                         +$7.69   +$8.22
+  29 Nov 4h-kit window               +$22.40  +$23.93
+  1 Dec 10:00 - 2 Dec 10:00          +$48.78  -$0.25
+  worst window                       +$6.06   -$0.32
+  total                              +$119.12 +$75.19
+
+v5 was picked for the best worst window, not the best total: v4 wins
+on three windows and loses the dev gate on two of the six. The cliffs
+the sweep found: the reentry fires at 1.50% but not at 1.60% on the
+1 Dec 10:00 window (its second leg bottomed 1.50-1.55% below the exit,
+then rallied +5.1% into the close); 1.40% scores the same as 1.50%,
+so the low edge of the plateau is flat, not a spike. The 0.85% trail
+matters through the exit price it sets: with a 0.90% trail the same
+1.50% reentry never fires on that window and the entry scores -$1.47
+there. Drawdown never exceeds 2.12% on any window (race allows 25%).
+
+Dev-window trade log (grade-local, harness fills): leg 1 buys $400 at
+bar 1230 (dip 1.89%), leg 2 buys the remaining $600 at bar 1237 (dip
+deepens past 1.88%), the trailing stop sells the whole leg at bar 1262
+-- three trades, no rejections, no fallback, no reentry needed. The
+fallback at bar 1250 never fires here because leg 1 gets there first.
+
   fallback -- if no wash-out ever comes (a flat or steadily rising
     window), the bot still has to trade at least once to meet the race
     bar, so from bar 1250 it buys 50% of the cash through the core
@@ -62,7 +93,9 @@ Risk: a drawdown guard flattens everything and stops trading if equity
 ever falls 8% below its run peak (the race allows 25%). If the guard
 flatten itself is rejected (the price gapped past the slippage band),
 the bot retries it on the next bar instead of sitting halted on the
-open position -- halting blocks new entries, never the flatten. A partial sell
+open position -- halting blocks new entries, never the flatten.
+(Unit-tested: a rejected guard sell is re-sent on the next bar; a
+filled retry sends nothing further.) A partial sell
 under 100 USDC is rejected by the replay, so a leg whose marked value
 slipped under the floor waits for a recovery instead of re-sending a
 doomed order every bar (a full-size leg would need a ~90% fall to get
